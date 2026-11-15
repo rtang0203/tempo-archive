@@ -37,6 +37,9 @@ Last updated: 2026-11-14. Spec and decision record: `Tempo Atlas — Refined Pla
 - Next.js app, pg-boss worker, FastAPI + Essentia analyzer. Spotify tokens are encrypted at rest.
 - Measured locally: 796-track import in 5m20s with 0 failures; cached re-import in 1 s.
 
+**After launch**
+- Nov 14: one player for the whole page. Play or shuffle a tempo band from its lane header, play from any card (it continues down that band), or play a track and its tempo neighbors from the drawer. The drawer no longer has its own Spotify embed. Moving to the next track automatically is verified with previews: at the end of a track the embed reports `position === duration` and stays unpaused. Not yet checked with full tracks for a Premium listener.
+
 **Calls made along the way**
 - Removed the ½×/2× badges (the octave a source reports is arbitrary, so they appeared on almost every row).
 - Kept the Spotify embed even though its ⊕ button can unlike a song by accident; we can't change it from our side.
@@ -56,8 +59,8 @@ Last updated: 2026-11-14. Spec and decision record: `Tempo Atlas — Refined Pla
 
 **Housekeeping**
 - [x] First git commits (`tempo atlas v1`, `readme`).
-- [ ] Run `deploy/deploy.sh` end to end once (each step was run by hand on Nov 13).
-- [ ] Optional: copy the local analysis cache (track features only) to production so already-analyzed tracks import instantly.
+- [x] Run `deploy/deploy.sh` end to end once (Nov 14; ~77 s; health check now retries while web starts).
+- [x] Copy the local analysis cache to production (Nov 14: +2,773 tracks merged by `spotify_id`, existing rows kept; prod now 4,059 cached tracks; backup at `/opt/tempo-atlas/backup-pre-cache-202611150051.dump`).
 - [ ] Before any wider launch: review the Spotify, Deezer, and Apple API terms.
 - [ ] Decide the final name and domain (moving is one Caddy line plus one Spotify redirect URI).
 

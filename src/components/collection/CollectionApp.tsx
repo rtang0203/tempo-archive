@@ -4,6 +4,7 @@ import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "r
 import { changeVisibility } from "@/app/actions";
 import type { CollectionTrack, CollectionView } from "@/server/collections";
 import { tempoColor } from "../tempo-color";
+import { type EmbedController, type PlayableTrack, Player, type PlayQueue, shuffled } from "./Player";
 import { Drawer } from "./Drawer";
 import { ListView } from "./ListView";
 import { MapView } from "./MapView";
@@ -45,6 +46,18 @@ export function CollectionApp({
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; href?: string } | null>(null);
+  const [queue, setQueue] = useState<PlayQueue | null>(null);
+  const [paused, setPaused] = useState(true);
+  const player = useRef<EmbedController | null>(null);
+  const nowPlayingId = queue?.tracks[queue.index]?.trackId ?? null;
+  // Play button on a track: start `tracks` at `index`, or pause/resume if that track is already loaded.
+  const playTrack = useCallback(
+    (label: string, tracks: PlayableTrack[], index: number) => {
+      if (tracks[index]?.trackId === nowPlayingId && player.current) player.current.togglePlay();
+      else setQueue({ label, tracks, index });
+    },
+    [nowPlayingId],
+  );
   const matchInput = useRef<HTMLInputElement>(null);
 
   // Live import: poll until the job finishes so tracks land on their lanes as they resolve.
@@ -189,7 +202,7 @@ export function CollectionApp({
 
   return (
     <AxisStart value={start}>
-    <main className={`px-4 py-5 ${openTrack ? "md:pr-[416px]" : ""}`}>
+    <main className={`px-4 py-5 ${openTrack ? "md:pr-[416px]" : ""} ${queue ? "pb-40 md:pb-28" : ""}`}>
       <Header data={data} viewer={viewer} onToast={setToast} setData={setData} />
 
       {running && data.job && (
@@ -306,10 +319,32 @@ export function CollectionApp({
                 style={{ borderColor: tempoColor(lane.lo + 2, 1, start), color: tempoColor(lane.lo + 2, 1, start) }}
               >
                 {lane.lo}–{lane.hi - 1}
+                {byLane[i]!.length > 0 && (
+                  <span className="ml-2 font-normal">
+                    <button
+                      className="text-[var(--muted)] hover:text-[var(--fg)]"
+                      aria-label={`Play ${lane.lo}–${lane.hi - 1} BPM`}
+                      title="Play this band"
+                      onClick={() => setQueue({ label: `${lane.lo}–${lane.hi - 1} BPM`, tracks: byLane[i]!, index: 0 })}
+                    >
+                      ▶
+                    </button>
+                    <button
+                      className="ml-1.5 text-[var(--muted)] hover:text-[var(--fg)]"
+                      aria-label={`Shuffle ${lane.lo}–${lane.hi - 1} BPM`}
+                      title="Shuffle this band"
+                      onClick={() =>
+                        setQueue({ label: `${lane.lo}–${lane.hi - 1} BPM · shuffled`, tracks: shuffled(byLane[i]!), index: 0 })
+                      }
+                    >
+                      ⤮
+                    </button>
+                  </span>
+                )}
                 <span className="float-right font-normal text-[var(--muted)]">{byLane[i]!.length || ""}</span>
               </div>
               <div className="flex flex-col gap-1.5">
-                {byLane[i]!.map((t) => (
+                {byLane[i]!.map((t, row) => (
                   <TrackCard
                     key={t.trackId}
                     track={t}
@@ -319,11 +354,13 @@ export function CollectionApp({
                       glow: hoverSet.has(t.trackId),
                       selected: selected.has(t.trackId),
                       focused: focusId === t.trackId,
+                      playing: nowPlayingId === t.trackId ? (paused ? "paused" : "playing") : null,
                     }}
                     onOpen={() => {
                       setFocusId(t.trackId);
                       setOpenId(t.trackId);
                     }}
+                    onPlay={() => playTrack(`${lane.lo}–${lane.hi - 1} BPM`, byLane[i]!, row)}
                     onToggleSelect={() => toggleSelect(t.trackId)}
                     onHover={(on) => setHoverId(on ? t.trackId : null)}
                   />
@@ -359,7 +396,9 @@ export function CollectionApp({
       )}
 
       {selected.size > 0 && (
-        <div className="fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--line)] bg-[var(--panel)] px-4 py-2 text-sm shadow-xl">
+        <div
+          className={`fixed left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--line)] bg-[var(--panel)] px-4 py-2 text-sm shadow-xl ${queue ? "bottom-40 md:bottom-28" : "bottom-4"}`}
+        >
           <span className="num">{selected.size} selected</span>
           <button className="hover:underline" onClick={() => copy(selectedTracks.map(trackLabel).join("\n"), "list")}>
             Copy as list
@@ -385,6 +424,21 @@ export function CollectionApp({
         </div>
       )}
 
+      {queue && (
+        <Player
+          queue={queue}
+          controllerRef={player}
+          setIndex={(index) => setQueue((q) => (q && index >= 0 && index < q.tracks.length ? { ...q, index } : q))}
+          onPausedChange={setPaused}
+          onOpen={(id) => {
+            if (!resolved.some((t) => t.trackId === id)) return;
+            setFocusId(id);
+            setOpenId(id);
+          }}
+          onClose={() => setQueue(null)}
+        />
+      )}
+
       {openTrack && (
         <Drawer
           track={openTrack}
@@ -393,6 +447,9 @@ export function CollectionApp({
           energyPct={energyPct}
           dancePct={dancePct}
           loggedIn={viewer.loggedIn}
+          playing={nowPlayingId === openTrack.trackId ? (paused ? "paused" : "playing") : null}
+          playerOpen={queue !== null}
+          onPlay={playTrack}
           onClose={() => setOpenId(null)}
           onOpen={setOpenId}
           onSave={save}

@@ -17,4 +17,4 @@ cd /opt/tempo-atlas
 docker compose run --rm --no-deps web node --import tsx src/db/migrate.ts
 docker compose up -d --remove-orphans
 docker image prune -f >/dev/null
-curl -fsS -o /dev/null -w "local web %{http_code}\n" http://127.0.0.1:3100/'
+curl -fsS --retry 10 --retry-delay 2 --retry-all-errors -o /dev/null -w "local web %{http_code}\n" http://127.0.0.1:3100/'

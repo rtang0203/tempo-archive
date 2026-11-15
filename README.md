@@ -9,7 +9,8 @@ Live at **https://tempo.eightfoldpath.xyz**. The product spec and every design d
 - **Import** your own Spotify playlists or Liked Songs. Followed playlists can't be imported (Spotify only returns tracks for playlists you own).
 - **BPM is fully automatic.** Each track gets votes from Essentia (run on a 30-second preview), ReccoBeats, and Deezer. Votes are compared octave-agnostically: 71 and 142 agree, and 3:2 "triplet feel" disagreements are flagged.
 - **Collection page** (`/c/<slug>`): tempo lanes, Map (BPM × energy), and List views; a match box (type a BPM, search the collection, or paste a Spotify link when logged in); a histogram range filter; energy and genre filters; and a fold ½×/2× toggle.
-- **Track drawer:** Spotify player, BPM in both octaves, confidence, energy and danceability percentiles, key and Camelot, and tempo neighbors within ±2/3/5/8 BPM, either in this collection or across all public collections.
+- **One player:** ▶ or ⤮ on a lane header plays that tempo band in order or shuffled; ▶ on a card plays from that track down its band; ▶ in the drawer plays the track, then its tempo neighbors. Everything goes through one Spotify embed at the bottom that moves to the next track automatically. Full tracks for listeners logged into Spotify Premium in the browser, previews otherwise.
+- **Track drawer:** play button, BPM in both octaves, confidence, energy and danceability percentiles, key and Camelot, and tempo neighbors within ±2/3/5/8 BPM, either in this collection or across all public collections.
 - **Save to Spotify:** neighbor lists, match results, or a selection become a new private playlist.
 - **Sharing:** a collection is public (listed on the home page) or unlisted (link only). Viewing never requires login.
 

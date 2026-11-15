@@ -159,7 +159,8 @@ The product hangs on one screen: a collection laid out left to right by tempo, w
 | Home | Start an import, browse examples | "Connect Spotify", then the owned-playlist + Liked Songs picker. Below: grid of recent **public** collections with mini BPM histograms. |
 | Import | Make the wait fun | Tracks drop onto lanes as they resolve. Counter: "142 / 200 tracks, 58 analyzing." |
 | Collection | Core view | Header, match box, histogram filter, tempo lanes. Views: Lanes (default), Map, List. |
-| Track drawer | Detail + neighbors | Right panel on desktop, bottom sheet on mobile. Embed player, BPM in both octaves with confidence (and "feels like" for 3:2 tracks), energy, danceability percentile, genre, neighbors, save to Spotify. |
+| Track drawer | Detail + neighbors | Right panel on desktop, bottom sheet on mobile. Play button (track, then its listed neighbors, in the page player), BPM in both octaves with confidence (and "feels like" for 3:2 tracks), energy, danceability percentile, genre, neighbors, save to Spotify. |
+| Player | Listen through a tempo band | One Spotify embed fixed at the bottom of the collection page; the only player on the page. Queue label, position ("3 / 41"), prev/next, close. Advances when a track ends. Full tracks for listeners logged into Spotify Premium in the browser, previews otherwise. |
 | Flag BPM | Report a miss | Menu item "BPM looks wrong"; marks low confidence. |
 
 ### Collection screen, top to bottom
@@ -177,6 +178,7 @@ The product hangs on one screen: a collection laid out left to right by tempo, w
 ### Interactions
 
 - Hover a card: neighbors light up across lanes.
+- Play: ▶ / ⤮ on a lane header plays that band in order (highest energy first) or shuffled; ▶ on a card's artwork plays from that track down its band; pressing ▶ on the loaded track pauses/resumes. The playing card is outlined green.
 - Click a card: drawer. Neighbor list has tolerance chips and scope toggle "This collection" / "All of Tempo Atlas". The global scope searches tracks in **public** collections only (in v1: the ≤5 allowlisted users) and shows tracks, not whose collection they came from.
 - Multi-select, then "Copy as list", "Open in Spotify" (deep links), or "Save as Spotify playlist".
 - Keyboard: `/` match box, arrows move between cards, `S` saves selection.

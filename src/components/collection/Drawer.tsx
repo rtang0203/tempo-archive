@@ -4,6 +4,7 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import { displayTempo } from "@/engine/display";
 import type { CollectionTrack } from "@/server/collections";
 import { matches, type ResolvedTrack, spotifyUrl } from "./model";
+import type { PlayableTrack } from "./Player";
 import { AxisStart, Tempo } from "./Tempo";
 
 const TOLERANCES = [2, 3, 5, 8];
@@ -14,7 +15,7 @@ const CONFIDENCE_TEXT: Record<string, string> = {
   unavailable: "BPM unavailable",
 };
 
-type Neighbor = CollectionTrack & { bpm: number };
+type Neighbor = PlayableTrack;
 
 export function Drawer({
   track,
@@ -23,6 +24,9 @@ export function Drawer({
   energyPct,
   dancePct,
   loggedIn,
+  playing,
+  playerOpen,
+  onPlay,
   onClose,
   onOpen,
   onSave,
@@ -34,6 +38,10 @@ export function Drawer({
   energyPct: Map<string, number>;
   dancePct: Map<string, number>;
   loggedIn: boolean;
+  /** Set when this track is loaded in the page's player. */
+  playing: "playing" | "paused" | null;
+  playerOpen: boolean;
+  onPlay: (label: string, tracks: PlayableTrack[], index: number) => void;
   onClose: () => void;
   onOpen: (trackId: string) => void;
   onSave: (name: string, spotifyIds: string[]) => void;
@@ -85,7 +93,7 @@ export function Drawer({
 
   return (
     <aside
-      className="fixed inset-x-0 bottom-0 z-30 max-h-[75dvh] overflow-y-auto rounded-t-2xl border-t border-[var(--line)] bg-[var(--panel)] p-4 shadow-2xl md:inset-x-auto md:inset-y-0 md:right-0 md:max-h-none md:w-[400px] md:rounded-none md:border-l md:border-t-0"
+      className={`fixed inset-x-0 bottom-0 z-30 max-h-[75dvh] overflow-y-auto rounded-t-2xl border-t border-[var(--line)] bg-[var(--panel)] p-4 shadow-2xl md:inset-x-auto md:inset-y-0 md:right-0 md:max-h-none md:w-[400px] md:rounded-none md:border-l md:border-t-0 ${playerOpen ? "pb-44 md:pb-28" : ""}`}
       aria-label="Track details"
     >
       <div className="mb-3 flex items-start gap-3">
@@ -106,12 +114,12 @@ export function Drawer({
         </button>
       </div>
 
-      <iframe
-        title="Spotify player"
-        src={`https://open.spotify.com/embed/track/${track.spotifyId}?utm_source=generator&theme=0`}
-        className="mb-4 h-[80px] w-full rounded-xl"
-        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
-      />
+      <button
+        onClick={() => onPlay(`${track.title ?? "Track"} + neighbors ±${tol}`, [track, ...(list ?? local)], 0)}
+        className="mb-4 flex w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] py-2 text-sm font-semibold hover:border-[var(--fg)]"
+      >
+        {playing === "playing" ? "❚❚ Pause" : playing === "paused" ? "▶ Resume" : "▶ Play, then its tempo neighbors"}
+      </button>
 
       <div className="mb-1 flex items-end justify-between">
         <div>
